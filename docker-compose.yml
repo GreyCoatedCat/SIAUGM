@@ -1,0 +1,78 @@
+# SIA UGM di VPS sendiri: aplikasi + Caddy (HTTPS otomatis dari Let's Encrypt).
+# Panduan lengkap: DEPLOY-VPS.md
+#
+#   docker compose up -d --build
+#
+# Dibaca dari .env di folder ini:
+#   GEMINI_API_KEY  wajib (kecuali HELIPOD_AI_KEY diisi), untuk aplikasi
+#   HELIPOD_AI_KEY  opsional, Qwen lewat Helipod sebagai cadangan Gemini (lihat config.yaml: llm_cadangan)
+#   DOMAIN          wajib, mis. siaugm.contoh.com (DNS-nya harus sudah mengarah ke VPS)
+#   ADMIN_TOKEN     opsional, mengaktifkan panel unggah PDF di /admin (minimal 16 karakter)
+#   ADMIN_ALLOW_IPS opsional, hanya IP ini (dipisah spasi) yang bisa membuka /admin
+#   HTTP_PORT / HTTPS_PORT  opsional, default 80 / 443
+name: siaugm
+
+services:
+  app:
+    build: .
+    image: siaugm:latest
+    restart: unless-stopped
+    env_file: .env
+    # Tidak dipublikasikan ke luar: hanya Caddy yang bisa menjangkau port ini.
+    expose:
+      - "7860"
+    # Knowledge base disimpan di folder VPS, bukan di image: dokumen yang diunggah lewat /admin
+    # tetap ada walau image di-build ulang. Folder harus bisa ditulis UID 1000 (lihat DEPLOY-VPS.md).
+    volumes:
+      - ./data/kb:/app/data/kb
+    # Normalnya ±1,1–1,4 GB (dua model fp32 + PyTorch). Batas ini menjaga VPS tetap bisa diakses
+    # (SSH, Caddy) bila ada yang tidak beres.
+    mem_limit: 2g
+    # Batas berkas terbuka per proses (bawaan Docker 1.024 terlalu kecil untuk banyak koleksi KB).
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,sys,urllib.request as u; sys.exit(json.load(u.urlopen('http://127.0.0.1:7860/api/health', timeout=5))['status'] != 'ok')"
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"   # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?Isi DOMAIN di .env, mis. DOMAIN=siaugm.contoh.com}
+      # Opsional: batasi /admin ke IP tertentu (lihat Caddyfile). Kosong = semua IP.
+      ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-0.0.0.0/0 ::/0}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # sertifikat HTTPS; jangan dihapus agar tidak kena rate limit Let's Encrypt
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

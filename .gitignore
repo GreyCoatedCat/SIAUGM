@@ -1,0 +1,48 @@
+# ------------------------------------------------------------------ kredensial (JANGAN di-commit)
+# API key Gemini/Helipod, ADMIN_TOKEN, DOMAIN. Contoh isinya ada di .env.example.
+.env
+.env.*
+!.env.example
+config.local.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*.ppk
+.netrc
+secrets/
+credentials*.json
+service-account*.json
+.claude/settings.local.json
+
+# ------------------------------------------------------------------ data & cadangan
+# Knowledge base (PDF, sqlite, indeks; ±130 MB) dan cadangannya tidak ikut git. Sumber kebenarannya
+# data/kb di VPS; pindahkan dengan ./sync-kb.sh tarik|dorong (lihat README).
+data/kb/
+data/scrape/
+backup-kb/
+*.tar.gz
+*.tgz
+
+# ------------------------------------------------------------------ Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ------------------------------------------------------------------ log, editor, OS
+*.log
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

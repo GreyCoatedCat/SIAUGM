@@ -1,0 +1,162 @@
+# Konfigurasi SIA UGM — Asisten Informasi Akademik UGM (versi publik, LLM Gemini).
+# Override lokal (tidak di-commit) bisa ditaruh di config.local.yaml dengan struktur yang sama.
+# Rahasia (API key) TIDAK ditulis di sini: pakai variabel lingkungan GEMINI_API_KEY (lihat .env.example).
+
+server:
+  host: 0.0.0.0
+  port: 7860               # bisa ditimpa variabel lingkungan PORT (Render, Railway, Cloud Run, dll.)
+  warmup: true             # muat model embedding + reranker saat server start
+  # Jumlah proxy tepercaya di depan aplikasi; IP pengunjung = entri ke-N dari kanan X-Forwarded-For.
+  # 1 = Caddy (docker-compose) atau satu load balancer; 0 = aplikasi langsung terbuka ke internet.
+  # Bisa ditimpa variabel lingkungan TRUSTED_PROXY_HOPS.
+  trusted_proxy_hops: 1
+
+paths:
+  kb_dir: data/kb          # satu folder per koleksi knowledge base
+  fakultas: data/fakultas.yaml  # daftar fakultas; tiap fakultas punya koleksi data/kb/fakultas/<slug>/
+  scrape_dir: data/scrape  # hasil scraping (raw + clean), hanya untuk admin
+
+kb:
+  default_collection: ugm  # dokumen tingkat universitas, selalu ikut dicari
+
+chunking:
+  chunk_words: 180
+  overlap_words: 40
+  min_words: 20
+
+models:
+  embedder:
+    name: intfloat/multilingual-e5-small
+    query_prefix: "query: "
+    passage_prefix: "passage: "
+    pooling: mean
+    max_length: 512
+    device: auto           # auto | cpu | cuda
+  reranker:
+    enabled: true
+    name: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+    max_length: 512
+    batch_size: 16
+    device: auto
+  llm:
+    backend: gemini
+    # Bisa ditimpa GEMINI_MODEL. Alias "-latest" otomatis mengikuti versi Flash terbaru;
+    # tulis nama versi persis (mis. gemini-3.8-flash) bila ingin perilaku yang tidak berubah.
+    model: gemini-flash-latest
+    # Dicoba berurutan bila model utama gagal sebelum menjawab (kuota habis, "high demand" 503,
+    # model dihapus, timeout). Bisa ditimpa GEMINI_FALLBACK_MODELS (dipisah koma).
+    fallback_models: [gemini-flash-lite-latest, gemini-3-flash-preview]
+    cooldown_s: 60         # model yang baru gagal dilewati selama ini
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    temperature: 0.1
+    max_tokens: 2048
+    thinking_level: low    # low | medium | high; kosongkan bila model tidak mendukung
+    timeout_s: 120
+    slow_notice_s: 8           # token pertama belum keluar sekian detik -> tampilkan pesan menunggu
+    switch_after_s: 15         # Gemini belum mulai menjawab sekian detik -> pindah ke llm_cadangan (bila ada)
+    first_token_timeout_s: 40  # belum keluar juga -> berhenti, arahkan ke dokumen rujukan
+
+  # Penyedia cadangan bila semua model Gemini gagal (kuota, sibuk, API key salah) atau belum mulai
+  # menjawab setelah switch_after_s. Aktif hanya bila HELIPOD_AI_KEY diisi di .env; tanpa
+  # GEMINI_API_KEY, penyedia ini langsung menjadi yang utama. Format API OpenAI, jadi penyedia lain
+  # (DeepSeek, Groq, OpenRouter, ...) bisa dipakai dengan mengganti base_url, model, dan api_key_env.
+  llm_cadangan:
+    label: qwen
+    # Helipod: gateway AI Indonesia, bayar Rupiah (QRIS). Qwen 3.7 Flash Rp614 / Rp2.661 per 1 juta token
+    # input / output (±Rp4 per pertanyaan). Langsung ke Alibaba Cloud (region Singapura) juga bisa:
+    #   base_url: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+    #   model: qwen3.7-flash-2026-07-15
+    #   api_key_env: DASHSCOPE_API_KEY
+    base_url: https://ai.helipod.io/v1
+    model: qwen3.7-flash       # ID model di Helipod; bisa ditimpa QWEN_MODEL
+    api_key_env: HELIPOD_AI_KEY
+    temperature: 0.1
+    max_tokens: 2048
+    # Qwen3.x "berpikir" dulu secara default: lebih lambat dan lebih banyak token. Dimatikan; bila
+    # penyedia menolak parameter ini, permintaan diulang tanpanya (thinking tetap jalan).
+    enable_thinking: false
+    timeout_s: 120
+
+retrieval:
+  top_k_vector: 50
+  top_k_bm25: 50
+  rrf_k: 60
+  rerank_candidates: 20  # kandidat yang di-rerank; koleksi universitas + fakultas diperingkat bersama
+  reserve_default: 5     # dari 20 itu, sekian kandidat teratas koleksi universitas selalu ikut
+  top_k_context: 5
+  # Konteks berisi minimal sekian potongan dokumen universitas bila ada yang skornya
+  # >= min_reserve_score, agar aturan universitas tidak tergeser dokumen fakultas.
+  reserve_default_context: 2
+  min_reserve_score: 0.30
+  # Program studi terpilih (lihat README, "Program studi"):
+  # - dokumen milik prodi itu (data/kb/prodi/<fakultas>/<prodi>/): prodi_reserve kandidat teratasnya selalu
+  #   di-rerank; skornya max(skor biasa, prodi_own_weight x skor "pertanyaan (Program Studi X)"); sampai
+  #   prodi_reserve_context potongannya yang sudah masuk konteks tidak ditukar dengan potongan universitas;
+  # - dokumen fakultas yang membahas banyak prodi: 15 kandidat dari pertanyaan asli + 10 dari pertanyaan +
+  #   nama prodi; skor potongan yang menyebut prodi itu dikali prodi_boost, yang hanya menyebut prodi lain
+  #   di fakultas yang sama dikali prodi_other_factor.
+  prodi_reserve: 5
+  prodi_own_weight: 0.6
+  prodi_reserve_context: 2
+  prodi_question_candidates: 15
+  prodi_extra_candidates: 10
+  prodi_boost: 1.5
+  prodi_other_factor: 0.3
+  # Ambang relevansi (probabilitas reranker). Kalau tidak ada chunk yang lolos,
+  # Gemini TIDAK dipanggil dan chatbot menjawab "tidak ditemukan".
+  min_rerank_score: 0.10
+  min_vector_score: 0.80   # dipakai hanya jika reranker dimatikan
+  # Istilah sehari-hari / salah ketik -> istilah yang dipakai dokumen UGM, hanya untuk pencarian (model
+  # tetap membaca pertanyaan asli). Contoh: "libur semester ganjil" skornya 0,27, "libur semester gasal" 0,80.
+  # Bahasa chat ("brp sks min biar bisa ikut kkn") dibakukan dulu untuk pencarian (rag/nonformal.py).
+  nonformal: true
+  # Pencarian yang tetap lemah: LLM menulis ulang pertanyaan ke bahasa baku, lalu dicari lagi. Hanya untuk
+  # pertanyaan yang skor reranker teratasnya < below, jadi pertanyaan yang jelas tidak memanggil LLM tambahan.
+  rewrite:
+    enabled: true
+    below: 0.35
+    timeout_s: 8
+    prefer: cadangan   # cadangan = llm_cadangan (cepat, tidak memakai kuota Gemini) | utama = rantai biasa
+  istilah:
+    ganjil: gasal
+    liburan: libur
+    sememster: semester
+    semster: semester
+    smester: semester
+    semeseter: semester
+
+grounding:
+  refuse_message: >-
+    Maaf, saya tidak menemukan informasi tersebut di dokumen resmi yang ada di
+    knowledge base. Silakan hubungi bagian akademik fakultas/universitas untuk
+    informasi lebih lanjut.
+  # Model sibuk / kena limit / pindah ke model cadangan (dokumen rujukan sudah tampil).
+  wait_message: >-
+    Model sedang sibuk. Selagi menunggu, jawaban akan disusun berdasarkan dokumen berikut.
+  # Model gagal atau terlalu lama sebelum mulai menjawab.
+  unavailable_message: >-
+    Model tidak dapat menyusun jawaban saat ini, tetapi kemungkinan jawaban yang Anda
+    butuhkan ada di dokumen rujukan berikut.
+
+# Pembatas pemakaian agar kuota/biaya API Gemini aman saat dibuka publik.
+limits:
+  max_question_chars: 600
+  per_ip_per_minute: 6
+  per_ip_per_day: 60
+  global_per_minute: 30    # total semua pengguna; sesuaikan dengan kuota API key
+  max_concurrent_llm: 4
+
+# Tombol "Bantuan" di chat mengarah ke email ini. Kosongkan untuk menyembunyikan tombolnya.
+kontak:
+  email: erdizahghodialhaidar537670@mail.ugm.ac.id
+
+# Panel admin (/admin) untuk mengunggah PDF. Aktif hanya bila ADMIN_TOKEN di .env diisi (min. 16 karakter).
+admin:
+  max_upload_mb: 60
+
+viewer:
+  page_width: 1000         # lebar render halaman PDF (piksel)
+  max_page_width: 1600
+  # Penampil memuat halaman sambil di-scroll; render di server dibatasi sekian sekaligus agar scroll
+  # cepat tidak memperlambat chat (CPU yang sama).
+  max_concurrent_render: 2

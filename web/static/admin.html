@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel Admin — SIA UGM</title>
+  <meta name="theme-color" content="#074364">
+  <link rel="icon" type="image/png" href="/static/img/ugm-emblem-navy.png">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <a class="brand" href="/admin">
+      <span class="stub" aria-hidden="true"></span>
+      <span class="brand-title">Panel Admin</span>
+    </a>
+    <nav class="top-actions">
+      <a class="ghost" href="/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z" /></svg>
+        <span>Buka chat</span>
+      </a>
+      <button class="ghost" id="btn-logout" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg>
+        <span>Keluar</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="adm">
+    <!-- ------------------------------------------------------------ masuk -->
+    <section class="card login" id="login">
+      <img src="/static/img/ugm-emblem-navy.png" alt="" class="login-logo">
+      <h1>Panel Admin</h1>
+      <form id="login-form" autocomplete="off">
+        <label class="field">
+          <span>Token admin</span>
+          <input id="token" type="password" required autocomplete="current-password">
+        </label>
+        <button class="btn primary" type="submit">Masuk</button>
+        <p class="note err" id="login-err" hidden></p>
+      </form>
+    </section>
+
+    <!-- ------------------------------------------------------------ panel -->
+    <div class="panel" id="panel" hidden>
+      <section class="card target">
+        <div class="section-label">Koleksi</div>
+        <div class="target-row">
+          <select id="koleksi" aria-label="Fakultas"></select>
+          <select id="prodi-sel" aria-label="Program studi" hidden></select>
+          <span class="target-meta" id="koleksi-meta"></span>
+        </div>
+        <div class="stale" id="stale" hidden>
+          <span>Indeks koleksi ini belum mutakhir, sebagian dokumen belum bisa ditemukan chatbot.</span>
+          <button class="btn" id="btn-reindex" type="button">Bangun ulang indeks</button>
+        </div>
+      </section>
+
+      <div class="cols">
+        <section class="card">
+          <div class="section-label">Unggah PDF</div>
+          <form id="up-form">
+            <label class="drop" id="drop">
+              <input id="files" type="file" accept="application/pdf,.pdf" multiple>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" /></svg>
+              <b>Seret PDF ke sini</b>
+              <span>atau klik untuk memilih berkas</span>
+            </label>
+            <ul class="picked" id="picked"></ul>
+            <div class="grid2">
+              <label class="field">
+                <span>Kategori</span>
+                <select id="kategori" required></select>
+              </label>
+              <label class="field">
+                <span>URL sumber <i>opsional</i></span>
+                <input id="url" type="url" placeholder="https://…" inputmode="url">
+              </label>
+            </div>
+            <label class="field" id="judul-field">
+              <span>Judul <i>opsional</i></span>
+              <input id="judul" type="text" maxlength="300" placeholder="Kosongkan untuk memakai judul dari PDF">
+            </label>
+            <button class="btn primary" id="btn-upload" type="submit" disabled>Unggah dan proses</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-label">Proses</div>
+          <ul class="jobs" id="jobs"></ul>
+          <p class="empty" id="jobs-empty">Belum ada proses.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="section-label">Dokumen di koleksi ini</div>
+        <div class="table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Judul</th><th>Kategori</th><th class="num">Hlm.</th><th class="num">Chunk</th><th>Ditambahkan</th><th></th></tr></thead>
+            <tbody id="docs-body"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="docs-empty" hidden>Belum ada dokumen.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="docs copy-dlg" id="copy-dlg" aria-labelledby="copy-title">
+    <form method="dialog">
+      <div class="docs-head"><div><div class="section-label">Salin ke</div><h2 id="copy-title"></h2></div></div>
+      <ul class="copy-list" id="copy-list"></ul>
+      <div class="copy-actions">
+        <button class="btn" type="submit" value="batal">Batal</button>
+        <button class="btn primary" id="copy-ok" type="button" disabled>Salin</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>

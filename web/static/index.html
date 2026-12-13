@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SIA UGM — Asisten Informasi Akademik</title>
+  <meta name="description" content="Tanya jawab informasi akademik UGM dengan jawaban yang bersumber dari dokumen resmi, lengkap dengan halaman PDF aslinya.">
+  <meta name="theme-color" content="#074364">
+  <link rel="icon" type="image/png" href="/static/img/ugm-emblem-navy.png">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="brand" type="button" title="Percakapan baru">
+      <span class="stub" aria-hidden="true"></span>
+      <span class="brand-title">Asisten Informasi Akademik UGM</span>
+    </button>
+    <nav class="top-actions">
+      <button class="ghost" id="btn-help" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17.2h.01" /></svg>
+        <span>Bantuan</span>
+      </button>
+      <button class="ghost" id="btn-docs" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v14H6zM14 2v6h6" /></svg>
+        <span>Dokumen</span>
+      </button>
+      <button class="ghost" id="btn-new" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>Percakapan baru</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main class="stage" id="stage">
+      <section class="hero" id="hero">
+        <div class="hero-card"><img src="/static/img/ugm-logo-stacked-navy.png" alt="Universitas Gadjah Mada"></div>
+        <div class="hero-copy">
+          <div class="eyebrow" id="greeting">Selamat datang</div>
+          <h1 id="hero-title">Ada yang ingin ditanyakan seputar akademik UGM?</h1>
+        </div>
+      </section>
+
+      <section class="thread" id="thread" aria-live="polite"></section>
+
+      <div class="dock" id="dock">
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="input" rows="1" placeholder="Tanya apa saja tentang informasi akademik UGM…" aria-label="Pertanyaan"></textarea>
+          <div class="composer-bar">
+            <div class="scope" id="scope">
+              <button class="scope-btn" id="scope-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="scope-menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6" /></svg>
+                <span class="scope-label">Fakultas</span>
+                <span class="scope-value" id="scope-value">Semua</span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+              <div class="scope-menu" id="scope-menu" hidden>
+                <div class="scope-find">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                  <input id="scope-search" type="text" placeholder="Cari fakultas atau prodi" aria-label="Cari fakultas atau prodi"
+                         role="combobox" aria-expanded="true" aria-controls="scope-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+                </div>
+                <ul class="scope-list" id="scope-list" role="listbox" aria-label="Fakultas" tabindex="-1"></ul>
+              </div>
+            </div>
+            <div class="scope" id="prodi" hidden>
+              <button class="scope-btn" id="prodi-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="prodi-menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3.5 2.7 8.5 2.7 12 0v-5M22 9v6" /></svg>
+                <span class="scope-label">Program Studi</span>
+                <span class="scope-value" id="prodi-value">Semua</span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+              <div class="scope-menu" id="prodi-menu" hidden>
+                <div class="scope-find">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                  <input id="prodi-search" type="text" placeholder="Cari program studi" aria-label="Cari program studi"
+                         role="combobox" aria-expanded="true" aria-controls="prodi-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+                </div>
+                <ul class="scope-list" id="prodi-list" role="listbox" aria-label="Program studi" tabindex="-1"></ul>
+              </div>
+            </div>
+            <span class="hint" id="hint"></span>
+            <button class="send" id="send" type="submit" aria-label="Kirim">
+              <svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+            </button>
+          </div>
+        </form>
+        <section class="examples" id="examples">
+          <div class="section-label">Contoh pertanyaan</div>
+          <div class="ex-grid" id="ex-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="viewer" id="viewer" aria-hidden="true" aria-labelledby="v-title" role="dialog">
+      <div class="v-head">
+        <span class="v-badge" id="v-badge"></span>
+        <div class="v-titles">
+          <div class="v-title" id="v-title"></div>
+          <div class="v-meta" id="v-meta"></div>
+        </div>
+        <button class="icon" id="v-close" type="button" aria-label="Tutup penampil">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="v-links" id="v-links"></div>
+      <div class="v-bar" id="v-bar">
+        <button class="icon" id="v-prev" type="button" aria-label="Halaman sebelumnya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <label class="v-page">Hlm. <input id="v-page" type="number" min="1" inputmode="numeric"> / <span id="v-total">–</span></label>
+        <button class="icon" id="v-next" type="button" aria-label="Halaman berikutnya">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <span class="v-sep"></span>
+        <button class="icon" id="v-zoom-out" type="button" aria-label="Perkecil">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+        <span class="v-zoom" id="v-zoom">100%</span>
+        <button class="icon" id="v-zoom-in" type="button" aria-label="Perbesar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <button class="chip" id="v-jump" type="button">Ke bagian yang dikutip</button>
+      </div>
+      <div class="v-body" id="v-body">
+        <div class="v-pages" id="v-pages"></div>
+        <div class="v-html" id="v-html"></div>
+        <div class="v-loading" id="v-loading"><span class="dots"><i></i><i></i><i></i></span></div>
+      </div>
+      <details class="v-quote" id="v-quote">
+        <summary>Teks yang dikutip dari dokumen</summary>
+        <div id="v-quote-text"></div>
+      </details>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-url">www.ugm.ac.id</div>
+    <div class="foot-tag">Locally Rooted, Globally Respected</div>
+    <img class="foot-logo" src="/static/img/ugm-logo-horizontal-navy.png" alt="Universitas Gadjah Mada">
+  </footer>
+
+  <dialog class="docs" id="docs">
+    <div class="docs-head">
+      <div>
+        <div class="section-label">Knowledge base</div>
+        <h2>Dokumen resmi yang dipakai</h2>
+      </div>
+      <button class="icon" id="docs-close" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="docs-list" id="docs-list"></div>
+  </dialog>
+
+  <dialog class="docs help" id="help" aria-labelledby="help-title">
+    <div class="docs-head">
+      <div>
+        <div class="section-label">Bantuan</div>
+        <h2 id="help-title">Dokumen yang dicari belum ada?</h2>
+      </div>
+      <button class="icon" id="help-close" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="help-body">
+      <p>Kirim judul atau tautan dokumennya ke admin agar ditambahkan ke knowledge base. Jawaban yang keliru juga bisa dilaporkan ke alamat ini.</p>
+      <div class="help-actions">
+        <a class="btn-mail" id="help-mail" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6" /></svg>
+          <span>Kirim email</span>
+        </a>
+        <button class="chip" id="help-copy" type="button">Salin alamat</button>
+      </div>
+      <div class="help-addr" id="help-addr"></div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

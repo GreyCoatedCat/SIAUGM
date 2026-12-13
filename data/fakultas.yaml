@@ -1,0 +1,163 @@
+# Daftar fakultas UGM beserta program studinya.
+# Tiap fakultas punya knowledge base sendiri di data/kb/fakultas/<slug>/ (dibuat otomatis saat server
+# atau `python -m tools.kb` dijalankan). Dokumen tingkat universitas tetap di data/kb/ugm/.
+#
+# Sumber prodi sarjana: daftar "Sarjana dan Sarjana Terapan" di
+# https://admissions.ugm.ac.id/v26/program/sarjana-dan-sarjana-terapan/ (tahun akademik 2025/2026,
+# 71 Sarjana + 22 Sarjana Terapan; diambil 11 Desember 2026). Sekolah Vokasi: lihat catatan di entrinya.
+# Nama prodi tampil di pilihan "Program Studi" pada chat dan ikut dipakai untuk mencari bagian dokumen
+# yang membahas prodi itu, jadi tulis persis seperti di dokumen resmi. Setelah menyunting, restart server.
+# slug = nama folder & path URL (/fakultas/<slug>): huruf kecil, angka, dan '-'. Jangan ganti slug
+# fakultas yang sudah berisi dokumen tanpa ikut mengganti nama foldernya.
+
+fakultas:
+  - slug: biologi
+    nama: Biologi
+    prodi: [Biologi]
+
+  - slug: ekonomika-dan-bisnis
+    nama: Ekonomika dan Bisnis
+    prodi: [Akuntansi, Ilmu Ekonomi, Manajemen]
+
+  - slug: farmasi
+    nama: Farmasi
+    prodi: [Farmasi]
+
+  - slug: filsafat
+    nama: Filsafat
+    prodi: [Filsafat]
+
+  - slug: geografi
+    nama: Geografi
+    prodi: [Geografi Lingkungan, Kartografi dan Penginderaan Jauh, Pembangunan Wilayah]
+
+  - slug: hukum
+    nama: Hukum
+    prodi: [Hukum]
+
+  - slug: ilmu-budaya
+    nama: Ilmu Budaya
+    prodi:
+      - Antropologi Budaya
+      - Arkeologi
+      - Bahasa dan Kebudayaan Jepang
+      - Bahasa dan Kebudayaan Korea
+      - Bahasa dan Sastra Indonesia
+      - Bahasa dan Sastra Prancis
+      - Bahasa, Sastra, dan Budaya Jawa
+      - Pariwisata
+      - Sastra Arab
+      - Sastra Inggris
+      - Sejarah
+
+  - slug: isipol
+    nama: Ilmu Sosial dan Ilmu Politik
+    prodi:
+      - Ilmu Hubungan Internasional
+      - Ilmu Komunikasi
+      - Manajemen dan Kebijakan Publik
+      - Pembangunan Sosial dan Kesejahteraan
+      - Politik dan Pemerintahan
+      - Sosiologi
+
+  - slug: kedokteran
+    nama: Kedokteran
+    prodi: [Gizi, Ilmu Keperawatan, Kedokteran]
+
+  - slug: kedokteran-gigi
+    nama: Kedokteran Gigi
+    prodi: [Higiene Gigi, Kedokteran Gigi]
+
+  - slug: kedokteran-hewan
+    nama: Kedokteran Hewan
+    prodi: [Kedokteran Hewan]
+
+  - slug: kehutanan
+    nama: Kehutanan
+    prodi: [Kehutanan]
+
+  - slug: mipa
+    nama: Matematika dan Ilmu Pengetahuan Alam
+    prodi:
+      - Elektronika dan Instrumentasi
+      - Fisika
+      - Geofisika
+      - Ilmu Aktuaria
+      - Ilmu Komputer
+      - Kimia
+      - Matematika
+      - Statistika
+
+  - slug: pertanian
+    nama: Pertanian
+    prodi:
+      - Agronomi
+      - Akuakultur
+      - Ekonomi Pertanian dan Agribisnis
+      - Ilmu Tanah
+      - Manajemen Sumberdaya Akuatik
+      - Mikrobiologi Pertanian
+      - Penyuluhan dan Komunikasi Pertanian
+      - Proteksi Tanaman
+      - Teknologi Hasil Perikanan
+
+  - slug: peternakan
+    nama: Peternakan
+    prodi: [Ilmu dan Industri Peternakan]
+
+  - slug: psikologi
+    nama: Psikologi
+    prodi: [Psikologi]
+
+  # Sumber: tabel akreditasi program studi di https://sv.ugm.ac.id/pendidikan/ (diambil 11 Desember 2026);
+  # 22 prodi Sarjana Terapan (D-IV) sama dengan daftar admissions.ugm.ac.id di atas, + 1 Magister Terapan.
+  - slug: sekolah-vokasi
+    nama: Sekolah Vokasi
+    label: Sekolah Vokasi     # sebutan di UI & prompt (default: "Fakultas <nama>")
+    prodi:
+      - Akuntansi Sektor Publik
+      - Bahasa Inggris
+      - Bahasa Jepang untuk Komunikasi Bisnis dan Profesional
+      - Bisnis Perjalanan Wisata
+      - Manajemen dan Penilaian Properti
+      - Manajemen Informasi Kesehatan
+      - Pembangunan Ekonomi Kewilayahan
+      - Pengelolaan Arsip dan Rekaman Informasi
+      - Pengelolaan Hutan
+      - Pengembangan Produk Agroindustri
+      - Perbankan
+      - Sistem Informasi Geografis
+      - Teknik Pengelolaan dan Pemeliharaan Infrastruktur Sipil
+      - Teknik Pengelolaan dan Perawatan Alat Berat
+      - Teknologi Rekayasa Elektro
+      - Teknologi Rekayasa Instrumentasi dan Kontrol
+      - Teknologi Rekayasa Internet
+      - Teknologi Rekayasa Mesin
+      - Teknologi Rekayasa Pelaksanaan Bangunan Sipil
+      - Teknologi Rekayasa Perangkat Lunak
+      - Teknologi Survei dan Pemetaan Dasar
+      - Teknologi Veteriner
+      - Keselamatan dan Kesehatan Kerja (Magister Terapan)
+
+  - slug: teknik
+    nama: Teknik
+    prodi:
+      - Arsitektur
+      - Perencanaan Wilayah dan Kota
+      - Teknik Biomedis
+      - Teknik Elektro
+      - Teknik Fisika
+      - Teknik Geodesi
+      - Teknik Geologi
+      - Teknik Industri
+      - Teknik Infrastruktur Lingkungan
+      - Teknik Kimia
+      - Teknik Mesin
+      - Teknik Nuklir
+      - Teknik Sipil
+      - Teknik Sumber Daya Air
+      - Teknologi Informasi
+
+  - slug: teknologi-pertanian
+    nama: Teknologi Pertanian
+    prodi: [Teknik Pertanian, Teknologi Industri Pertanian, Teknologi Pangan dan Hasil Pertanian]

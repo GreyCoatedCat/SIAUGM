@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+config.local.yaml
+**/__pycache__
+.pytest_cache
+tests
+data/scrape
+data/kb/**/kb.sqlite-wal
+data/kb/**/kb.sqlite-shm
+docker-compose.yml
+Caddyfile
+DEPLOY-VPS.md
+backup-kb

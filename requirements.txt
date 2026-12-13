@@ -1,0 +1,13 @@
+# Server publik SIA UGM (Python 3.12). Versi sama dengan yang diuji di proyek asal.
+# Untuk server tanpa GPU, pasang torch versi CPU lebih dulu (jauh lebih kecil):
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+transformers==5.23.0
+numpy==2.5.5
+scipy==1.18.1
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+pydantic==2.14.3
+pymupdf==2.1
+PyYAML==6.0.3

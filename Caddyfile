@@ -1,0 +1,33 @@
+# Reverse proxy HTTPS untuk SIA UGM.
+# Caddy mengurus sertifikat Let's Encrypt sendiri, asalkan DNS $DOMAIN sudah mengarah ke VPS
+# dan port 80 + 443 terbuka. HTTP otomatis dialihkan ke HTTPS.
+#
+# Caddy mengganti header X-Forwarded-For dengan IP asli pengunjung (nilai kiriman klien diabaikan),
+# jadi pembatas pemakaian per-IP di aplikasi tidak bisa diakali dengan memalsukan header itu.
+
+{$DOMAIN} {
+	# Jawaban chat (application/x-ndjson) tidak termasuk tipe yang dikompres, jadi streaming tetap langsung.
+	encode zstd gzip
+
+	# Panel admin hanya bisa dibuka dari IP di ADMIN_ALLOW_IPS (.env, dipisah spasi; boleh CIDR), mis.
+	#   ADMIN_ALLOW_IPS=203.0.113.7 10.8.0.0/24
+	# Kosong = semua IP boleh mencoba (tetap butuh ADMIN_TOKEN). IP lain mendapat 404.
+	@admin_terlarang {
+		path /admin /admin/* /api/admin/*
+		not remote_ip {$ADMIN_ALLOW_IPS:0.0.0.0/0 ::/0}
+	}
+	respond @admin_terlarang 404
+
+	# Unggah PDF lewat panel admin: samakan dengan admin.max_upload_mb di config.yaml (60 MB).
+	@unggah path /api/admin/unggah
+	request_body @unggah {
+		max_size 64MB
+	}
+	# Permintaan lain (chat dsb.) hanya berisi satu pertanyaan pendek (maks. 600 karakter).
+	@lainnya not path /api/admin/unggah
+	request_body @lainnya {
+		max_size 16KB
+	}
+
+	reverse_proxy app:7860
+}

@@ -1,0 +1,7 @@
+# Tambahan untuk admin: scraping dokumen resmi, ingest HTML, dan uji otomatis.
+-r requirements.txt
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.1.3
+trafilatura==2.3.1
+pytest==9.2.0
